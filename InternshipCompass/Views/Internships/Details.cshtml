@@ -1,0 +1,23 @@
+@model JobCard
+@{ViewData["Title"]=Model.Job.Title;var j=Model.Job; bool open=j.IsActive&&(j.Deadline==null||j.Deadline>=DateTime.UtcNow.Date);}
+<a class="text-link back" asp-action="Index">← All internships</a>
+<div class="detail-grid">
+<section class="card">
+    <div class="card-top"><div class="avatar company-avatar large">@j.Company.Name.Substring(0,1).ToUpperInvariant()</div><div><h1>@j.Title</h1><a class="text-link" asp-controller="Companies" asp-action="Details" asp-route-id="@j.CompanyId">@j.Company.Name</a></div></div>
+    <div class="tags"><span class="chip purple">@j.Field.Name</span><span class="chip">@j.Type</span><span class="chip">@j.Mode</span>@if(j.IsDemo){<span class="chip neutral">Demo listing</span>}@if(!open){<span class="chip neutral">Closed</span>}</div>
+    <h3>About the internship</h3><p class="preserve">@j.Description</p>
+    <h3>Skills & tools</h3><div class="tags">@foreach(var s in MatchService.Tokens(j.Skills)){<span class="chip">@s</span>}</div>
+    <h3>Company</h3><p>@j.Company.Description</p><a class="text-link" asp-controller="Companies" asp-action="Details" asp-route-id="@j.CompanyId">Read company reviews →</a>
+</section>
+<aside class="card">
+    @if(Model.Match is not null){<h3>Your compatibility</h3><partial name="_MatchRing" model="Model.Match.Score"/><p class="small muted">@Model.Match.Explanation</p><p class="small muted">Preference-based estimate, not an acceptance prediction.</p>}
+    else{<p class="muted"><a asp-controller="Account" asp-action="Profile">Complete a student profile</a> to see your match score.</p>}
+    <dl><dt>Location</dt><dd>@j.City</dd><dt>Duration</dt><dd>@j.DurationMonths months</dd><dt>Compensation</dt><dd>@j.Compensation</dd><dt>Deadline</dt><dd>@(j.Deadline?.ToString("dd MMM yyyy")??"Not specified")</dd></dl>
+    @if(open){if(!string.IsNullOrWhiteSpace(j.ApplicationUrl)){<a class="button primary block" href="@j.ApplicationUrl" target="_blank" rel="noopener noreferrer">Apply externally ↗</a>}else{<p class="note small">No application link supplied. This listing is for discovery.</p>}
+        @if(User.IsInRole("Student")){<form asp-controller="Journey" asp-action="Save" method="post"><input type="hidden" name="internshipId" value="@j.Id"/><button class="button outline block bookmark" data-save="@((bool)ViewBag.Tracked ? null : "true")">
+            <svg width="16" height="18" viewBox="0 0 16 18" stroke="currentColor" fill="@((bool)ViewBag.Tracked ? "currentColor" : "none")" aria-hidden="true"><path d="M2 2H14V16L8 12 2 16Z"/></svg>
+            @((bool)ViewBag.Tracked?"Open in my journey":"Save to my journey")</button></form>}
+        else if(!User.Identity!.IsAuthenticated){<a class="button outline block" asp-controller="Account" asp-action="Login">Sign in to track</a>}
+    }
+</aside>
+</div>

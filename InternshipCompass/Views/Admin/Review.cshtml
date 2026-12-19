@@ -1,0 +1,14 @@
+@model Review
+@{ViewData["Title"]="Review moderation";}
+<a asp-action="Index" class="text-link back">← Administration</a>
+<div class="page-heading"><div><h1>Moderate review</h1><p class="muted">@Model.Company.Name · @Model.Field.Name</p></div><span class="chip purple">@Model.Status</span></div>
+<div class="detail-grid"><div class="stack"><partial name="_ReviewCard" model="Model"/><section class="card"><h3>Restricted author information</h3><p>@Model.Student.DisplayName · @Model.Student.Email</p><p class="small muted">This information is visible only to moderators. Do not disclose anonymous identities.</p>
+@if((bool)ViewBag.HasProof){<a class="button outline" asp-action="Proof" asp-route-id="@Model.Id">Download private proof</a><p class="small muted">Inspect redacted documents offline. File format checks are not malware scanning.</p>}else{<p class="muted">No proof submitted.</p>}</section></div>
+<aside class="stack"><section class="card"><h3>Moderation decision</h3>
+@if(Model.Status==ReviewStatus.Withdrawn){<p>This review was withdrawn and cannot be republished.</p>}
+else{<form asp-action="Moderate" method="post" class="form-stack"><input name="id" type="hidden" value="@Model.Id"/>
+<label for="status">Publication</label><select id="status" name="status">@foreach(var s in new[]{ReviewStatus.Pending,ReviewStatus.Published,ReviewStatus.Rejected}){<option value="@s" selected="@(Model.Status==s)">@s</option>}</select>
+<label for="verification">Proof verification</label><select id="verification" name="verification">@foreach(var s in Enum.GetValues<ProofStatus>()){<option value="@s" selected="@(Model.Verification==s)">@s</option>}</select><p class="small muted">Set Verified only after authenticating proof. Setting NotSubmitted removes the proof file.</p><button class="button primary">Save decision</button></form>}
+</section>
+@if(Model.Status==ReviewStatus.Published){<section class="card"><h3>Company response</h3><p class="small muted">Companies don't have accounts. Only publish a response you received from an independently verified representative.</p><form asp-action="Respond" method="post" class="form-stack"><input type="hidden" name="id" value="@Model.Id"/><label for="response">Response</label><textarea id="response" name="response" rows="6" maxlength="1200" required>@Model.CompanyResponse</textarea><label class="check"><input type="checkbox" name="confirmed" value="true" required/> I confirmed the representative's authority off-platform.</label><button class="button primary">Publish response</button></form></section>}
+</aside></div>

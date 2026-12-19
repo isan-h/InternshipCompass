@@ -1,0 +1,22 @@
+@model List<JobCard>
+@{ViewData["Title"]="Internships";}
+<div class="page-heading"><div><h1>Find your internship</h1><p class="muted">Search by field, skills, location and work environment.</p></div>@if(User.IsInRole("Student")){<a asp-controller="Account" asp-action="Profile" class="button outline">Set match preferences</a>}</div>
+<div class="browse">
+<form method="get" class="card filter-panel">
+    <h3>Filters</h3><label for="q">Search</label><input id="q" name="q" value="@ViewBag.Query" placeholder="Job, company, skill…"/>
+    <label for="city">City</label><select name="city" id="city" asp-items="ViewBag.Cities"><option value="">Any city</option></select>
+    <label for="fieldId">Field</label><select name="fieldId" id="fieldId" asp-items="ViewBag.Fields"><option value="">All fields</option></select>
+    <label for="mode">Work mode</label><select id="mode" name="mode"><option value="">Any</option>@foreach(var x in Enum.GetValues<WorkMode>()){<option value="@x" selected="@((WorkMode?)ViewBag.Mode==x)">@x</option>}</select>
+    <label for="type">Internship type</label><select id="type" name="type"><option value="">Any</option>@foreach(var x in Enum.GetValues<InternshipType>()){<option value="@x" selected="@((InternshipType?)ViewBag.Type==x)">@x</option>}</select>
+    <label for="duration">Duration (months)</label><input name="duration" id="duration" type="number" min="1" max="24" value="@ViewBag.Duration" placeholder="Any"/>
+    <label for="compensation">Compensation</label><select id="compensation" name="compensation"><option value="">Any</option>@foreach(var x in Enum.GetValues<CompensationKind>()){<option value="@x" selected="@((CompensationKind?)ViewBag.Compensation==x)">@x</option>}</select>
+    <label for="sort">Sort by</label><select id="sort" name="sort"><option value="match" selected="@(ViewBag.Sort!="deadline")">Best match</option><option value="deadline" selected="@(ViewBag.Sort=="deadline")">Nearest deadline</option></select>
+    <button type="submit" class="button primary">Apply filters</button><a class="button outline" asp-action="Index">Clear filters</a>
+</form>
+<section>
+<div class="section-heading compact"><h2>@Model.Count opportunities</h2></div>
+@if(!User.Identity!.IsAuthenticated){<p class="note small"><a asp-controller="Account" asp-action="Register">Create a student profile</a> to see personalized compatibility scores.</p>}
+<div class="cards-grid two">@foreach(var j in Model){<partial name="_JobCard" model="j"/>}</div>
+@if(Model.Count==0){<div class="empty"><partial name="_Compass"/>No internships match your filters. <a asp-action="Index">Clear filters</a></div>}
+</section>
+</div>

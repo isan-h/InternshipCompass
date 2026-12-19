@@ -1,0 +1,31 @@
+@model CompanyDetails
+@{ ViewData["Title"]=Model.Company.Name; var c=Model.Company; var reviews=Model.Reviews; }
+<a class="text-link back" asp-action="Index">← All companies</a>
+<section class="card company-header">
+    <div class="card-top"><div class="avatar company-avatar large">@c.Name.Substring(0,1).ToUpperInvariant()</div><div><h1>@c.Name</h1><p class="muted">@c.Industry · @c.City</p></div><div class="spacer"></div>@if(c.IsDemo){<span class="chip neutral">Fictional demo</span>}</div>
+    <p>@c.Description</p>
+    <div class="split"><div><h4>Departments</h4><div class="tags">@foreach(var d in MatchService.Tokens(c.Departments)){<span class="chip purple">@d</span>}</div></div><div><h4>Technologies</h4><div class="tags">@foreach(var t in MatchService.Tokens(c.Technologies)){<span class="chip">@t</span>}</div></div></div>
+    <div class="actions"><a class="button primary" asp-controller="Reviews" asp-action="Create" asp-route-companyId="@c.Id">Write a review</a><a class="button outline" asp-controller="Community" asp-action="Index" asp-route-companyId="@c.Id">Company discussions</a>@if(!string.IsNullOrWhiteSpace(c.Website)){<a class="button outline" href="@c.Website" target="_blank" rel="noopener noreferrer">Website ↗</a>}</div>
+</section>
+<section class="section-heading"><h2>Intern reviews</h2><span class="muted small">Ratings reflect the currently selected filters.</span></section>
+<form method="get" class="card inline-filters">
+    <input type="hidden" name="id" value="@c.Id"/>
+    <div><label for="fieldId">Specialty</label><select name="fieldId" id="fieldId" asp-items="ViewBag.Fields"><option value="">All specialties</option></select></div>
+    <div><label for="city">City</label><select name="city" id="city" asp-items="ViewBag.Cities"><option value="">All cities</option></select></div>
+    <div><label for="type">Type</label><select name="type" id="type"><option value="">All types</option>@foreach(var t in Enum.GetValues<InternshipType>()){<option value="@t" selected="@((InternshipType?)ViewBag.Type==t)">@t</option>}</select></div>
+    <div><label for="duration">Months</label><input id="duration" name="duration" type="number" min="1" max="24" value="@ViewBag.Duration" placeholder="Any"/></div>
+    <label class="check"><input type="checkbox" name="verified" value="true" checked="@((bool)ViewBag.Verified)" /> Verified only</label>
+    <button class="button primary">Filter</button><a class="button outline" asp-action="Details" asp-route-id="@c.Id">Reset</a>
+</form>
+@if(reviews.Count>0)
+{
+    <div class="card score-summary">
+        <div><div class="muted small">Overall intern rating</div><div class="big-rating">★ @reviews.Average(r=>r.Overall).ToString("0.0")<span> / 5</span></div><p class="muted">@reviews.Count matching review(s)</p><p class="small">@reviews.Count(r=>r.Verification==ProofStatus.Verified) verified</p></div>
+        <div class="rating-grid">@foreach(var metric in new (string Label,double Score)[]{("Work environment",reviews.Average(r=>r.WorkEnvironment)),("Supervision",reviews.Average(r=>r.Supervision)),("Learning",reviews.Average(r=>r.Learning)),("Tasks",reviews.Average(r=>r.Tasks)),("Compensation",reviews.Average(r=>r.CompensationRating)),("Workload",reviews.Average(r=>r.Workload)),("Recruitment",reviews.Average(r=>r.Recruitment))}){<div class="meter-item"><span>@metric.Label</span><strong>@metric.Score.ToString("0.0")</strong><meter min="0" max="5" value="@metric.Score.ToString(System.Globalization.CultureInfo.InvariantCulture)">@metric.Score</meter></div>}</div>
+    </div>
+    <div class="stack">@foreach(var r in reviews){<partial name="_ReviewCard" model="r"/>}</div>
+}
+else{<div class="empty">No published reviews match these filters. Be the first to share your experience.</div>}
+<div class="section-heading"><h2>Current internships</h2></div>
+<div class="cards-grid">@foreach(var j in Model.Internships){<partial name="_JobCard" model="new JobCard(j,null)"/>}</div>
+@if(Model.Internships.Count==0){<p class="empty">No currently listed internships.</p>}

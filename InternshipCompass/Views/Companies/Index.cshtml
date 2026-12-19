@@ -1,0 +1,16 @@
+@model List<CompanyCard>
+@{ViewData["Title"]="Companies";}
+<div class="page-heading"><div><h1>Discover companies</h1><p class="muted">See where interns work, what they learn, and what they really experience.</p></div>
+@if(User.IsInRole("Student")){<a class="button primary" asp-controller="Reviews" asp-action="Create">+ Write a review</a>}</div>
+<div class="browse">
+    <form method="get" class="card filter-panel">
+        <h3>Filters</h3><label for="q">Search</label><input name="q" id="q" value="@ViewBag.Query" placeholder="Company, technology…"/>
+        <label for="city">City</label><select name="city" id="city" asp-items="ViewBag.Cities"><option value="">All cities</option></select>
+        <label for="industry">Industry</label><select name="industry" id="industry" asp-items="ViewBag.Industries"><option value="">All industries</option></select>
+        <label for="fieldId">Specialty</label><select name="fieldId" id="fieldId" asp-items="ViewBag.Fields"><option value="">All specialties</option></select>
+        <label for="type">Internship type</label><select name="type" id="type"><option value="">All types</option>@foreach(var t in Enum.GetValues<InternshipType>()){<option value="@t" selected="@((InternshipType?)ViewBag.Type==t)">@t</option>}</select>
+        <label for="duration">Duration (months)</label><input id="duration" name="duration" type="number" min="1" max="24" value="@ViewBag.Duration" placeholder="Any"/>
+        <button class="button primary" type="submit">Apply filters</button><a class="button outline" asp-action="Index">Clear filters</a>
+    </form>
+    <section><div class="section-heading compact"><h2>@Model.Count companies</h2></div><div class="cards-grid two">@foreach(var c in Model){<partial name="_CompanyCard" model="c"/>}</div>@if(Model.Count==0){<div class="empty">No companies match your filters.</div>}</section>
+</div>

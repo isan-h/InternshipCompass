@@ -1,0 +1,26 @@
+@model Review
+<article class="card review-card">
+    <div class="card-top">
+        <div class="avatar user-avatar">@(Model.IsAnonymous?"?":Model.Student.DisplayName.Substring(0,1).ToUpperInvariant())</div>
+        <div><strong>@(Model.IsAnonymous?"Anonymous intern":Model.Student.DisplayName)</strong><div class="small muted">@Model.Field.Name · @Model.City · @Model.CreatedAt.ToString("dd MMM yyyy")</div></div>
+        <div class="spacer"></div>
+        <span class="rating">★ @Model.Overall.ToString("0.0") / 5</span>
+    </div>
+    <div class="tags">
+        @if(Model.Verification==ProofStatus.Verified){<span class="chip good">✓ Verified internship</span>}
+        @if(Model.IsDemo){<span class="chip neutral">Illustrative example</span>}
+        <span class="chip purple">@Model.Type · @Model.DurationMonths months</span><span class="chip">@Model.Difficulty</span><span class="chip">@Model.Compensation</span>
+    </div>
+    <h3>@Model.Title</h3><p class="preserve">@Model.Experience</p>
+    <div class="rating-grid">
+        @foreach(var item in new (string Label,int Value)[]{("Work environment",Model.WorkEnvironment),("Supervision",Model.Supervision),("Learning",Model.Learning),("Tasks",Model.Tasks),("Compensation",Model.CompensationRating),("Workload",Model.Workload),("Recruitment",Model.Recruitment)})
+        {<div class="meter-item"><span>@item.Label</span><span class="small">@item.Value/5</span><meter value="@item.Value" min="0" max="5">@item.Value</meter></div>}
+    </div>
+    <div class="split">
+        <div class="note positive"><strong>What worked</strong><p class="preserve">@Model.Pros</p></div>
+        <div class="note negative"><strong>What could improve</strong><p class="preserve">@Model.Cons</p></div>
+    </div>
+    @if(!string.IsNullOrWhiteSpace(Model.Promised)){<div class="reality"><h4>Reality gap</h4><div class="split"><div><span class="label">PROMISED</span><p class="preserve">@Model.Promised</p></div><div><span class="label">EXPERIENCED</span><p class="preserve">@Model.Reality</p></div></div></div>}
+    @if(!string.IsNullOrWhiteSpace(Model.Technologies)){<div class="tags">@foreach(var tech in MatchService.Tokens(Model.Technologies)){<span class="chip">@tech</span>}</div>}
+    @if(!string.IsNullOrWhiteSpace(Model.CompanyResponse)){<div class="note"><strong>Company response</strong><p class="small muted">Published by a moderator on behalf of a verified representative · @Model.ResponseAt?.ToString("dd MMM yyyy")</p><p class="preserve">@Model.CompanyResponse</p></div>}
+</article>

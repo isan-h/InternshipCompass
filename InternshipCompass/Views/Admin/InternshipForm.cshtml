@@ -1,0 +1,12 @@
+@model InternshipInput
+@{ViewData["Title"]=Model.Id==0?"Add internship":"Edit internship";}
+<a asp-action="Index" class="text-link back">← Administration</a>
+<div class="card wide-form"><h1>@ViewData["Title"]</h1><form method="post" asp-action="InternshipForm" class="form-stack"><div asp-validation-summary="All" class="validation"></div><input asp-for="Id" type="hidden"/>
+<label asp-for="Title"></label><input asp-for="Title" required/>
+<div class="field-grid"><div><label asp-for="CompanyId">Company</label><select asp-for="CompanyId" asp-items="ViewBag.Companies"><option value="">Select company</option></select></div><div><label asp-for="FieldId">Specialty</label><select asp-for="FieldId" asp-items="ViewBag.Fields"><option value="">Select field</option></select></div></div>
+<label asp-for="Description"></label><textarea asp-for="Description" rows="6" required></textarea>
+<label asp-for="Skills">Required skills (comma-separated)</label><input asp-for="Skills"/>
+<div class="field-grid"><div><label asp-for="City"></label><input asp-for="City" required/></div><div><label asp-for="Mode">Work mode</label><select asp-for="Mode" asp-items="Html.GetEnumSelectList<WorkMode>()"></select></div><div><label asp-for="Type"></label><select asp-for="Type" asp-items="Html.GetEnumSelectList<InternshipType>()"></select></div><div><label asp-for="DurationMonths">Duration (months)</label><input asp-for="DurationMonths" min="1" max="24" required/></div><div><label asp-for="Compensation"></label><select asp-for="Compensation" asp-items="Html.GetEnumSelectList<CompensationKind>()"></select></div><div><label asp-for="Deadline"></label><input asp-for="Deadline" type="date"/></div></div>
+<label asp-for="ApplicationUrl">External application URL (optional)</label><input asp-for="ApplicationUrl" placeholder="https://..."/>
+<label class="check"><input asp-for="IsActive"/> Active listing</label><button class="button primary">Save listing</button>
+</form></div>

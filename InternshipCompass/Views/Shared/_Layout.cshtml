@@ -1,0 +1,64 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Nav(string name) => name == controller ? "nav-link active" : "nav-link";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Internship Compass</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/motion.css" asp-append-version="true" />
+    <script defer src="~/js/compass.js" asp-append-version="true"></script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<div class="shell">
+    <aside class="sidebar">
+        <a class="brand" aria-label="Internship Compass dashboard" asp-controller="Home" asp-action="Index"><span class="brand-icon"><partial name="_Compass" /></span><span>Compass<small>INTERNSHIPS</small></span></a>
+        <div class="nav-label">EXPLORE</div>
+        <button type="button" hidden class="nav-toggle" aria-controls="navigation" aria-expanded="true" aria-label="Toggle navigation">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6H21 M3 12H16 M3 18H21"/></svg>
+        </button>
+        <nav id="navigation" aria-label="Main navigation">
+            <a class="@Nav("Home")" asp-controller="Home" asp-action="Index"><span aria-hidden="true">⌂</span> Dashboard</a>
+            <a class="@Nav("Companies")" asp-controller="Companies" asp-action="Index"><span aria-hidden="true">▦</span> Companies</a>
+            <a class="@Nav("Internships")" asp-controller="Internships" asp-action="Index"><span aria-hidden="true">▤</span> Internships</a>
+            <a class="@Nav("Community")" asp-controller="Community" asp-action="Index"><span aria-hidden="true">◉</span> Community</a>
+            @if (User.IsInRole("Student"))
+            {
+                <div class="nav-label">YOUR SPACE</div>
+                <a class="@Nav("Journey")" asp-controller="Journey" asp-action="Index"><span aria-hidden="true">↗</span> My journey</a>
+                <a class="@Nav("Reviews")" asp-controller="Reviews" asp-action="Mine"><span aria-hidden="true">☆</span> My reviews</a>
+                <a class="@Nav("Account")" asp-controller="Account" asp-action="Profile"><span aria-hidden="true">◎</span> My profile</a>
+            }
+            @if(User.IsInRole("Admin")){<a class="@Nav("Admin")" asp-controller="Admin" asp-action="Index"><span aria-hidden="true">⚙</span> Administration</a>}
+        </nav>
+    </aside>
+    <div class="workspace">
+        <header class="topbar">
+            <div class="top-name">@ViewData["Title"]</div>
+            <div class="account-actions">
+                @if(User.Identity?.IsAuthenticated == true)
+                {
+                    <span class="account-role">@((User.IsInRole("Admin"))?"Moderator":"Student")</span>
+                    <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" class="button subtle">Sign out</button></form>
+                }
+                else
+                {
+                    <a class="button subtle" asp-controller="Account" asp-action="Login">Sign in</a>
+                    <a class="button primary" asp-controller="Account" asp-action="Register">Create account</a>
+                }
+            </div>
+        </header>
+        <main id="main" class="main">
+            @if(TempData["Success"] is string success){<div class="alert success" role="status">@success</div>}
+            @if(TempData["Error"] is string error){<div class="alert danger" role="alert">@error</div>}
+            @RenderBody()
+        </main>
+        <footer>Internship Compass · Learn, discover and share.</footer>
+    </div>
+</div>
+</body>
+</html>

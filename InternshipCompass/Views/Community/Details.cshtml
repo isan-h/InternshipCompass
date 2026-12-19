@@ -1,0 +1,11 @@
+@model CommunityPost
+@{ViewData["Title"]="Discussion";}
+<a asp-action="Index" class="text-link back">← Community</a>
+<div class="wide-form stack"><article class="card"><div class="card-top"><div class="avatar user-avatar">@Model.Student.DisplayName.Substring(0,1).ToUpperInvariant()</div><div><strong>@Model.Student.DisplayName</strong><div class="small muted">@Model.CreatedAt.ToString("dd MMM yyyy")</div></div><div class="spacer"></div><span class="chip purple">@Model.Kind</span></div>
+<div class="tags"><span class="chip">@Model.Field.Name</span>@if(Model.Company is not null){<a class="chip" asp-controller="Companies" asp-action="Details" asp-route-id="@Model.CompanyId">@Model.Company.Name</a>}</div><h1>@Model.Title</h1><p class="preserve">@Model.Body</p>
+@if(!string.IsNullOrWhiteSpace(Model.ResourceUrl)){<a class="button outline" href="@Model.ResourceUrl" target="_blank" rel="noopener noreferrer">Open shared resource ↗</a>}</article>
+<section class="card"><h2>Discussion (@Model.Comments.Count)</h2>
+@if(User.IsInRole("Student")){<form asp-action="Comment" asp-route-id="@Model.Id" method="post" class="form-stack"><label for="body">Your reply</label><textarea id="body" name="body" rows="3" required maxlength="1200"></textarea><button class="button primary">Post reply</button></form>}
+else{<p class="note"><a asp-controller="Account" asp-action="Login">Sign in with a student account</a> to reply.</p>}
+@foreach(var comment in Model.Comments.OrderBy(x=>x.CreatedAt)){<div class="comment"><div class="card-top"><div class="avatar user-avatar small-avatar">@comment.Student.DisplayName.Substring(0,1).ToUpperInvariant()</div><strong>@comment.Student.DisplayName</strong><span class="small muted">@comment.CreatedAt.ToString("dd MMM yyyy")</span></div><p class="preserve">@comment.Body</p></div>}
+</section></div>

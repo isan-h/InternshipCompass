@@ -1,0 +1,12 @@
+@model RegisterInput
+@{ViewData["Title"]="Create account";}
+<div class="auth card"><h1>Start your journey</h1><p class="muted">Create a student account to find your fit, share experiences and join discussions.</p>
+<form method="post" asp-action="Register" class="form-stack">
+    <div asp-validation-summary="All" class="validation"></div>
+    <label asp-for="DisplayName"></label><input asp-for="DisplayName" autocomplete="name" required/>
+    <label asp-for="Email"></label><input asp-for="Email" autocomplete="email" required/>
+    <label asp-for="Password"></label><input asp-for="Password" autocomplete="new-password" required/>
+    <p class="muted small">At least 8 characters, with upper and lowercase letters, a number and a symbol.</p>
+    <label asp-for="ConfirmPassword"></label><input asp-for="ConfirmPassword" autocomplete="new-password" required/>
+    <button class="button primary block">Create student account</button>
+</form><p class="small">Already registered? <a asp-action="Login">Sign in</a>.</p></div>

@@ -1,0 +1,14 @@
+@model CompanyCard
+<article class="card company-card">
+    <div class="card-top">
+        <div class="avatar company-avatar">@Model.Company.Name.Substring(0,1).ToUpperInvariant()</div>
+        @if(Model.Company.IsDemo){<span class="chip neutral">Demo</span>}
+        <div class="spacer"></div>
+        @if(Model.Average.HasValue){<span class="rating">★ @Model.Average.Value.ToString("0.0")</span>}
+    </div>
+    <h3><a asp-controller="Companies" asp-action="Details" asp-route-id="@Model.Company.Id">@Model.Company.Name</a></h3>
+    <p class="muted small">@Model.Company.Industry · @Model.Company.City</p>
+    <p>@Model.Company.Description</p>
+    <div class="tags">@foreach(var technology in MatchService.Tokens(Model.Company.Technologies).Take(4)){<span class="chip">@technology</span>}</div>
+    <div class="card-foot"><span class="muted small">@Model.ReviewCount review@(Model.ReviewCount==1?"":"s")</span><a class="text-link" asp-controller="Companies" asp-action="Details" asp-route-id="@Model.Company.Id">Explore company →</a></div>
+</article>

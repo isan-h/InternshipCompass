@@ -1,0 +1,9 @@
+@model LoginInput
+@{ViewData["Title"]="Sign in";}
+<div class="auth card"><h1>Welcome back</h1><p class="muted">Sign in to your Internship Compass account.</p>
+<form method="post" asp-action="Login" class="form-stack"><div asp-validation-summary="All" class="validation"></div>
+    <input asp-for="ReturnUrl" type="hidden"/>
+    <label asp-for="Email"></label><input asp-for="Email" autocomplete="email" required/>
+    <label asp-for="Password"></label><input asp-for="Password" autocomplete="current-password" required/>
+    <label class="check"><input asp-for="RememberMe"/> Remember me</label><button class="button primary block">Sign in</button>
+</form><p class="small">New here? <a asp-action="Register">Create a student account</a>.</p></div>

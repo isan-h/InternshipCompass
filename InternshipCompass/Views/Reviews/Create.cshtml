@@ -1,0 +1,33 @@
+@model ReviewInput
+@{ViewData["Title"]="Write a review";}
+<div class="page-heading"><div><h1>Share your internship experience</h1><p class="muted">Help future interns make better decisions. Be fair, specific and avoid sharing confidential information.</p></div></div>
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="card form-stack wide-form">
+    <div asp-validation-summary="All" class="validation"></div>
+    <h2>Internship details</h2>
+    <div class="field-grid">
+    <div><label asp-for="CompanyId">Company</label><select asp-for="CompanyId" asp-items="ViewBag.Companies"><option value="">Select company</option></select></div>
+    <div><label asp-for="FieldId">Specialty</label><select asp-for="FieldId" asp-items="ViewBag.Fields"><option value="">Select field</option></select></div>
+    <div><label asp-for="City"></label><input asp-for="City" required/></div>
+    <div><label asp-for="Type">Internship type</label><select asp-for="Type" asp-items="Html.GetEnumSelectList<InternshipType>()"></select></div>
+    <div><label asp-for="DurationMonths">Duration (months)</label><input asp-for="DurationMonths" type="number" min="1" max="24" required/></div>
+    <div><label asp-for="Difficulty">Difficulty</label><select asp-for="Difficulty" asp-items="Html.GetEnumSelectList<Difficulty>()"></select></div>
+    <div><label asp-for="Compensation">Compensation type</label><select asp-for="Compensation" asp-items="Html.GetEnumSelectList<CompensationKind>()"></select></div>
+    <div><label asp-for="Technologies">Technologies / tools (comma-separated)</label><input asp-for="Technologies" placeholder="C#, SQL Server, Jira"/></div>
+    </div>
+    <h2>Rate your experience</h2><p class="muted small">1 = very poor, 5 = excellent. Rate satisfaction with compensation and workload, not the amount or hours.</p>
+    <div class="field-grid">
+    @foreach(var criterion in new (string Name,string Label,int Value)[]{("WorkEnvironment","Work environment",Model.WorkEnvironment),("Supervision","Supervision",Model.Supervision),("Learning","Learning opportunities",Model.Learning),("Tasks","Task relevance",Model.Tasks),("CompensationRating","Compensation satisfaction",Model.CompensationRating),("Workload","Workload satisfaction",Model.Workload),("Recruitment","Recruitment process",Model.Recruitment)})
+    {<fieldset class="rating-choice"><legend>@criterion.Label</legend><div class="rating-options">@for(int n=1;n<=5;n++){var radioId=criterion.Name+n;<label for="@radioId"><input type="radio" aria-label="@n out of 5" id="@radioId" name="@criterion.Name" value="@n" checked="@(criterion.Value==n)"/><span>@n</span></label>}</div></fieldset>}
+    </div>
+    <h2>Tell your story</h2>
+    <label asp-for="Title">Review title</label><input asp-for="Title" required maxlength="120"/>
+    <label asp-for="Experience">Experience</label><textarea asp-for="Experience" rows="5" required minlength="20" maxlength="1500"></textarea>
+    <div class="field-grid"><div><label asp-for="Pros">Pros</label><textarea asp-for="Pros" rows="4" required maxlength="800"></textarea></div><div><label asp-for="Cons">Cons</label><textarea asp-for="Cons" rows="4" required maxlength="800"></textarea></div></div>
+    <div class="reality"><h2>Reality gap</h2><p class="muted small">Optional: compare what was promised with what happened. Complete both boxes or leave both empty.</p><div class="field-grid"><div><label asp-for="Promised">What they promised</label><textarea asp-for="Promised" rows="4" maxlength="800"></textarea></div><div><label asp-for="Reality">What you experienced</label><textarea asp-for="Reality" rows="4" maxlength="800"></textarea></div></div></div>
+    <h2>Privacy & verification</h2>
+    <label class="check"><input asp-for="IsAnonymous"/> Publish anonymously</label>
+    <p class="small muted">Your display name will be hidden from public readers. Moderators can still identify your account. Your own text may identify you, so remove personal details.</p>
+    <label asp-for="Proof">Internship proof (optional)</label><input asp-for="Proof" type="file" accept=".pdf,.png,.jpg,.jpeg"/>
+    <p class="small muted">PDF, PNG or JPG, up to 5 MB. Upload a redacted certificate or agreement. Only moderators can access it. Verification is not automatic.</p>
+    <button class="button primary">Submit review for moderation</button>
+</form>

@@ -1,0 +1,12 @@
+@model PostInput
+@{ViewData["Title"]="New discussion";}
+<a asp-action="Index" class="text-link back">← Community</a>
+<div class="wide-form card"><h1>Start a discussion</h1><p class="muted">Ask a question, share advice, a report template or a useful resource.</p>
+<form asp-action="Create" method="post" class="form-stack"><div asp-validation-summary="All" class="validation"></div>
+<div class="field-grid"><div><label asp-for="FieldId">Specialty</label><select asp-for="FieldId" asp-items="ViewBag.Fields"><option value="">Choose a specialty</option></select></div><div><label asp-for="Kind">Discussion type</label><select asp-for="Kind" asp-items="Html.GetEnumSelectList<PostKind>()"></select></div></div>
+<label asp-for="CompanyId">Related company (optional)</label><select asp-for="CompanyId" asp-items="ViewBag.Companies"><option value="">Not company-specific</option></select>
+<label asp-for="Title"></label><input asp-for="Title" required maxlength="150"/>
+<label asp-for="Body">Your message</label><textarea asp-for="Body" required rows="8" minlength="10" maxlength="3000"></textarea>
+<label asp-for="ResourceUrl">Resource or report template link (optional)</label><input asp-for="ResourceUrl" placeholder="https://..."/>
+<p class="muted small">Your discussion is public under your display name. Don't post personal data or confidential files.</p>
+<button class="button primary">Publish discussion</button></form></div>

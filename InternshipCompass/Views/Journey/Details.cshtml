@@ -1,0 +1,20 @@
+@model Application
+@{ViewData["Title"]="My journey";}
+<a asp-action="Index" class="text-link back">← My journey</a>
+<div class="page-heading"><div><h1>@Model.Internship.Title</h1><p class="muted">@Model.Internship.Company.Name</p></div><span class="chip purple">@Model.Status</span></div>
+<div data-internship="@Model.InternshipId"><partial name="_Timeline" model="Model.Status"/></div>
+<div class="detail-grid">
+<div class="stack">
+<section class="card"><h2>Your progress</h2>
+<form asp-action="Update" method="post" class="form-stack">
+<input type="hidden" name="Id" value="@Model.Id"/><label for="Status">Application / internship status</label><select name="Status" id="Status">@foreach(var status in Enum.GetValues<ApplicationStatus>()){<option value="@status" selected="@(status==Model.Status)">@status</option>}</select>
+<label for="Notes">Private notes</label><textarea name="Notes" id="Notes" maxlength="1200" rows="4">@Model.Notes</textarea><p class="small muted">These updates are your personal tracker; they are not sent to the company.</p>
+<button class="button primary">Save progress</button></form></section>
+<section class="card"><h2>Private internship journal</h2><p class="small muted">Document what you did and learned. Useful when writing your report or review.</p>
+<form asp-action="AddEntry" method="post" class="form-stack"><input type="hidden" name="ApplicationId" value="@Model.Id"/><label for="Content">New journal entry</label><textarea id="Content" name="Content" required maxlength="1000" rows="4"></textarea><button class="button primary">Add entry</button></form>
+@foreach(var e in Model.Entries.OrderByDescending(x=>x.CreatedAt)){<div class="note journal"><span class="small muted">@e.CreatedAt.ToString("dd MMM yyyy")</span><p class="preserve">@e.Content</p></div>}
+</section></div>
+<aside class="card"><h3>Next steps</h3><a asp-controller="Internships" asp-action="Details" asp-route-id="@Model.InternshipId" class="button outline block">View internship</a><a asp-controller="Companies" asp-action="Details" asp-route-id="@Model.Internship.CompanyId" class="button outline block">Company profile</a>
+@if(Model.Status==ApplicationStatus.Completed){<div class="note positive"><h3>Internship complete!</h3><p>Reflect on your experience to help future interns.</p><a class="button primary block" asp-controller="Reviews" asp-action="Create" asp-route-companyId="@Model.Internship.CompanyId" asp-route-fieldId="@Model.Internship.FieldId">Write a review</a></div>}
+else{<p class="muted small">Mark your internship as Completed when you finish to access the review shortcut.</p>}
+</aside></div>

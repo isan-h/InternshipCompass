@@ -1,0 +1,14 @@
+@model List<CommunityPost>
+@{ViewData["Title"]="Community";}
+<div class="page-heading"><div><h1>Intern community</h1><p class="muted">Ask, learn and exchange experiences with students in your specialty.</p></div><a asp-action="Create" class="button primary">+ New discussion</a></div>
+<div class="browse">
+<form method="get" class="card filter-panel"><h3>Explore discussions</h3>
+<label for="q">Search</label><input id="q" name="q" value="@ViewBag.Query" placeholder="Search discussions…"/>
+<label for="fieldId">Specialty</label><select name="fieldId" id="fieldId" asp-items="ViewBag.Fields"><option value="">All specialties</option></select>
+<label for="kind">Discussion type</label><select id="kind" name="kind"><option value="">All types</option>@foreach(var k in Enum.GetValues<PostKind>()){<option value="@k" selected="@((PostKind?)ViewBag.Kind==k)">@k</option>}</select>
+<label for="companyId">Company</label><select id="companyId" name="companyId" asp-items="ViewBag.Companies"><option value="">All companies</option></select>
+<button class="button primary">Apply filters</button><a class="button outline" asp-action="Index">Reset</a>
+</form>
+<div class="stack">@foreach(var p in Model){<article class="card post-card"><div class="card-top"><div class="avatar user-avatar">@p.Student.DisplayName.Substring(0,1).ToUpperInvariant()</div><div><strong>@p.Student.DisplayName</strong><div class="small muted">@p.CreatedAt.ToString("dd MMM yyyy")</div></div><div class="spacer"></div><span class="chip purple">@p.Kind</span></div>
+<div class="tags"><span class="chip">@p.Field.Name</span>@if(p.Company is not null){<span class="chip">@p.Company.Name</span>}</div><h3><a asp-action="Details" asp-route-id="@p.Id">@p.Title</a></h3><p class="preserve">@p.Body</p><div class="card-foot"><span class="small muted">@p.Comments.Count comment(s)</span><a class="text-link" asp-action="Details" asp-route-id="@p.Id">Join discussion →</a></div></article>}
+@if(Model.Count==0){<div class="empty">No discussions found.</div>}</div></div>

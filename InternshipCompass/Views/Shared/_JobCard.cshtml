@@ -1,0 +1,16 @@
+@model JobCard
+<article class="card job-card">
+    <div class="card-top">
+        <div class="avatar company-avatar">@Model.Job.Company.Name.Substring(0,1).ToUpperInvariant()</div>
+        <div class="spacer"></div>
+        @if(Model.Match is not null){<span class="match-label" title="@Model.Match.Explanation"><partial name="_MatchRing" model="Model.Match.Score"/> match</span>}
+        @if(Model.Job.IsDemo){<span class="chip neutral">Demo</span>}
+    </div>
+    <h3><a asp-controller="Internships" asp-action="Details" asp-route-id="@Model.Job.Id">@Model.Job.Title</a></h3>
+    <p class="muted small">@Model.Job.Company.Name</p>
+    <div class="tags"><span class="chip purple">@Model.Job.Field.Name</span><span class="chip">@Model.Job.Mode</span><span class="chip">@Model.Job.Type</span></div>
+    <p>@Model.Job.Description</p>
+    <div class="tags">@foreach(var skill in MatchService.Tokens(Model.Job.Skills).Take(5)){<span class="chip">@skill</span>}</div>
+    <p class="small muted">@Model.Job.City · @Model.Job.DurationMonths months · @Model.Job.Compensation</p>
+    <div class="card-foot"><span class="small muted">@(Model.Job.Deadline.HasValue?"By "+Model.Job.Deadline.Value.ToString("dd MMM"):"Open deadline")</span><a class="button primary small" asp-controller="Internships" asp-action="Details" asp-route-id="@Model.Job.Id">View internship</a></div>
+</article>

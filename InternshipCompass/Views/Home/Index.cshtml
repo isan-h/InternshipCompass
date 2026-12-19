@@ -1,0 +1,29 @@
+@model DashboardModel
+@{ ViewData["Title"]="Dashboard"; }
+<section class="hero">
+    <div><span class="hero-kicker">YOUR INTERNSHIP JOURNEY</span>
+        <h1>@(Model.Student is null?"Your next step starts here.":$"Welcome back, {Model.Student.DisplayName}.")</h1>
+        <p>Discover teams, find your fit, and make informed choices with insights from the intern community.</p>
+        <div class="actions"><a class="button primary" asp-controller="Internships" asp-action="Index">Explore internships →</a><a class="button outline" asp-controller="Companies" asp-action="Index">Browse companies</a></div>
+    </div><div class="hero-art" aria-hidden="true"><partial name="_Compass" /><span class="orbit">✦</span></div>
+</section>
+<div class="stats">
+    <div class="card stat"><span class="small muted">Company profiles</span><strong>@Model.CompanyCount</strong><span class="soft-icon">▦</span></div>
+    <div class="card stat"><span class="small muted">Internship fields</span><strong>@Model.FieldCount</strong><span class="soft-icon">◎</span></div>
+    <div class="card stat"><span class="small muted">Published reviews</span><strong>@Model.ReviewCount</strong><span class="soft-icon">☆</span></div>
+</div>
+@if(Model.Student is not null)
+{
+    <div class="section-heading"><h2>My journey</h2><a class="text-link" asp-controller="Journey" asp-action="Index">View tracker →</a></div>
+    <div class="card">
+    @if(Model.Applications.Count==0){<p class="muted">Save an internship to start tracking your applications.</p>}
+    @foreach(var a in Model.Applications){<a class="list-row" asp-controller="Journey" asp-action="Details" asp-route-id="@a.Id"><div><strong>@a.Internship.Title</strong><div class="muted small">@a.Internship.Company.Name</div></div><span class="chip purple">@a.Status</span></a>}
+    <a asp-controller="Account" asp-action="Profile" class="text-link">Update your preferences for better matches →</a>
+    </div>
+}
+<div class="section-heading"><div><h2>@(Model.Student is null?"Featured internships":"Internships for you")</h2><p class="muted small">Explore opportunities across different specialties.</p></div><a class="text-link" asp-controller="Internships" asp-action="Index">See all →</a></div>
+<div class="cards-grid">@foreach(var job in Model.Jobs){<partial name="_JobCard" model="job"/>}</div>
+@if(Model.Jobs.Count==0){<div class="empty">No active opportunities yet.</div>}
+<div class="section-heading"><h2>Explore companies</h2><a class="text-link" asp-controller="Companies" asp-action="Index">See all →</a></div>
+<div class="cards-grid">@foreach(var company in Model.Companies){<partial name="_CompanyCard" model="company"/>}</div>
+<div class="community-banner"><div><h2>Learn from other interns.</h2><p>Ask questions, share a resource or tell your story.</p></div><a class="button primary" asp-controller="Community" asp-action="Index">Join the discussion →</a></div>

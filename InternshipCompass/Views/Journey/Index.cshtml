@@ -1,0 +1,9 @@
+@model List<Application>
+@{ViewData["Title"]="My journey";}
+<div class="page-heading"><div><h1>My internship journey</h1><p class="muted">Manage opportunities, interviews, your internship progress and final evaluation.</p></div><a class="button primary" asp-controller="Internships" asp-action="Index">Find internships</a></div>
+
+<div class="stack">@foreach(var a in Model){<article class="card">
+<div class="card-top"><div class="avatar company-avatar">@a.Internship.Company.Name.Substring(0,1).ToUpperInvariant()</div><div><h3><a asp-action="Details" asp-route-id="@a.Id">@a.Internship.Title</a></h3><p class="muted small">@a.Internship.Company.Name · @a.Internship.City</p></div><div class="spacer"></div><span class="chip purple">@a.Status</span></div>
+<partial name="_Timeline" model="a.Status"/>
+<div class="card-foot"><span class="muted small">Updated @a.UpdatedAt.ToString("dd MMM yyyy")</span><a class="text-link" asp-action="Details" asp-route-id="@a.Id">Manage internship →</a></div></article>}</div>
+@if(Model.Count==0){<div class="empty">Your tracker is empty. Save an internship to get started.</div>}

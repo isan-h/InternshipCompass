@@ -1,0 +1,15 @@
+@model ApplicationStatus
+@{
+    var stages = Model is ApplicationStatus.Rejected or ApplicationStatus.Withdrawn
+        ? new[] { ApplicationStatus.Saved, Model }
+        : new[] { ApplicationStatus.Saved, ApplicationStatus.Applied, ApplicationStatus.Interview,
+                  ApplicationStatus.Accepted, ApplicationStatus.InProgress, ApplicationStatus.Completed };
+    var current = Array.IndexOf(stages, Model);
+}
+<ol class="timeline" aria-label="Application progress" data-stage="@Model">
+    @for (var i = 0; i < stages.Length; i++)
+    {
+        <li class="@(i <= current ? "reached" : null)" aria-current="@(i == current ? "step" : null)"
+            style="--step:@i">@(stages[i] == ApplicationStatus.InProgress ? "In progress" : stages[i])</li>
+    }
+</ol>

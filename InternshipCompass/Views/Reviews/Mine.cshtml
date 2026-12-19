@@ -1,0 +1,12 @@
+@model List<Review>
+@{ViewData["Title"]="My reviews";}
+<div class="page-heading"><div><h1>My reviews</h1><p class="muted">Track the publication and verification status of your submissions.</p></div><a class="button primary" asp-action="Create">+ Write review</a></div>
+<div class="stack">@foreach(var r in Model)
+{
+<article class="card"><div class="card-top"><div class="avatar company-avatar">@r.Company.Name.Substring(0,1).ToUpperInvariant()</div><div><h3>@r.Title</h3><p class="muted small">@r.Company.Name · @r.Field.Name · @r.CreatedAt.ToString("dd MMM yyyy")</p></div><div class="spacer"></div><span class="chip purple">@r.Status</span></div><p class="preserve">@r.Experience</p>
+<div class="tags"><span class="chip">Proof: @r.Verification</span><span class="chip">@(r.IsAnonymous?"Anonymous":"Named")</span><span class="rating">★ @r.Overall.ToString("0.0")</span></div>
+@if(r.Status==ReviewStatus.Published){<a class="text-link" asp-controller="Companies" asp-action="Details" asp-route-id="@r.CompanyId">View company →</a>}
+@if(r.Status!=ReviewStatus.Withdrawn){<form asp-action="Withdraw" method="post" class="actions" onsubmit="return confirm('Withdraw this review and delete its proof?')"><input type="hidden" name="id" value="@r.Id"/><button class="button danger-outline">Withdraw review</button></form>}
+</article>
+}</div>
+@if(Model.Count==0){<div class="empty">You haven't submitted a review yet.</div>}

@@ -1,0 +1,11 @@
+@model CompanyInput
+@{ViewData["Title"]=Model.Id==0?"Add company":"Edit company";}
+<a asp-action="Index" class="text-link back">← Administration</a>
+<div class="card wide-form"><h1>@ViewData["Title"]</h1><p class="muted">Companies are catalog profiles, never account holders.</p><form asp-action="CompanyForm" method="post" class="form-stack"><div asp-validation-summary="All" class="validation"></div><input asp-for="Id" type="hidden"/>
+<label asp-for="Name"></label><input asp-for="Name" required/>
+<div class="field-grid"><div><label asp-for="Industry"></label><input asp-for="Industry" required/></div><div><label asp-for="City"></label><input asp-for="City" required/></div></div>
+<label asp-for="Description"></label><textarea asp-for="Description" required rows="6"></textarea>
+<label asp-for="Departments">Departments (comma-separated)</label><input asp-for="Departments" required/>
+<label asp-for="Technologies">Technologies & tools (comma-separated)</label><input asp-for="Technologies"/>
+<label asp-for="Website">Website (optional)</label><input asp-for="Website" placeholder="https://..."/>
+<button class="button primary">Save company</button></form></div>

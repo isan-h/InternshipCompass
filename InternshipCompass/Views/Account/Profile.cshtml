@@ -1,0 +1,19 @@
+@model ProfileInput
+@{ViewData["Title"]="My profile";}
+<div class="page-heading"><div><h1>Your profile</h1><p class="muted">Set your skills, interests and preferences to get better internship matches.</p></div></div>
+<div class="detail-grid"><form method="post" asp-action="Profile" class="card form-stack">
+    <div asp-validation-summary="All" class="validation"></div>
+    <h3>About you</h3>
+    <label asp-for="DisplayName">Display name (public on named reviews and discussions)</label><input asp-for="DisplayName" required/>
+    <label asp-for="School">School / university</label><input asp-for="School"/>
+    <label asp-for="City">Preferred city</label><input asp-for="City" placeholder="Marrakech"/>
+    <h3>Internship preferences</h3>
+    <label asp-for="PreferredFieldId">Primary specialty</label><select asp-for="PreferredFieldId" asp-items="ViewBag.Fields"><option value="">Choose a specialty</option></select>
+    <label asp-for="PreferredMode">Preferred work mode</label><select asp-for="PreferredMode" asp-items="Html.GetEnumSelectList<WorkMode>()"><option value="">No preference</option></select>
+    <label asp-for="Skills">Skills (comma-separated)</label><textarea asp-for="Skills" rows="3" placeholder="C#, SQL Server, Git, Python"></textarea>
+    <label asp-for="Interests">Other interests (comma-separated specialty names)</label><textarea asp-for="Interests" rows="3" placeholder="Web development, Artificial intelligence"></textarea>
+    <button class="button primary">Save profile</button>
+</form><aside class="card"><h3>How matching works</h3><p class="muted">Your preferences determine the compatibility estimate. Empty preferences are excluded and weights are normalized.</p>
+@foreach(var x in new (string Label,int Weight)[]{("Required skills",50),("Field & interests",25),("Work mode",15),("Location",10)}){<div class="meter-item"><span>@x.Label</span><strong>@x.Weight%</strong><meter min="0" max="100" value="@x.Weight">@x.Weight</meter></div>}
+<p class="note small">Your school, city, skills and preferences are private. Only your display name appears publicly on named reviews and community posts.</p>
+<a asp-controller="Internships" asp-action="Index" class="text-link">Find internships →</a></aside></div>
