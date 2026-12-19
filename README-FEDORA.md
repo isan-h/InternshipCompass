@@ -31,7 +31,7 @@ python3 -c 'import json,pathlib; print(json.loads((pathlib.Path.home()/".microso
 ## Stop and restart
 
 ```bash
-/run/media/nihil/3E5519543D09BDE2/DotNet/project/InternshipCompass/stop.sh
+./stop.sh
 ```
 
 Or run `./stop.sh` from the solution folder. This stops the web service and dedicated SQL container and keeps the volume. Stop before unplugging the drive or restarting after code changes. To check persistence, register a student, set preferences, save a matching internship and add a journal entry. Stop and start, then sign back in and check My journey. Mark the internship completed, submit a review and moderate it as administrator. Check publication as a guest. Try company and internship filters and post a community question and reply.
