@@ -7,7 +7,7 @@ Use a normal desktop terminal as your own user. Running with sudo would use a di
 From any directory run
 
 ```bash
-/run/media/nihil/3E5519543D09BDE2/DotNet/project/InternshipCompass/start.sh
+./start.sh
 ```
 
 From the folder containing InternshipCompass.sln you can simply run `./start.sh`. Keep the drive mounted. On first launch, review the Microsoft license and enter YES only if you agree. Internet access is needed for the first image download and uncached NuGet packages. Allow several minutes.
